@@ -1,23 +1,31 @@
-name: Build mod
+
+name: Build BloxFruits Unified (Forge 1.20.1)
+
 on:
   push:
+    branches: [ main, master ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
-          distribution: temurin
-          java-version: 17
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.8'
-      - run: unzip -o mochi*.zip -d project
-      - run: gradle build --stacktrace
-        working-directory: project
-      - uses: actions/upload-artifact@v4
+          gradle-version: '8.1.1'
+      - name: Build Mod JAR
+        run: gradle clean build --no-daemon --stacktrace
+      - name: Upload JAR Artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: mochi-jar
-          path: project/build/libs/*.jar
+          name: bloxfruits-forge-1.20.1
+          path: |
+            build/libs/bloxfruits-forge-1.20.1-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
